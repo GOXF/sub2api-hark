@@ -70,8 +70,7 @@ hark2api 的会话与 Project 状态存在 `$HARK_DATA_DIR`，默认 `$DATA_DIR/
 - 改动面：`internal/pkg/harkembed/`、`internal/service/hark.go`、平台登记（`domain/constants.go`、`domain/platforms.go`、
   `service/domain_constants.go`、`service/provider_profile.go`）、`repository/http_upstream.go` 两行钩子、
   `openai_gateway_request_body.go` 与 `account_test_service.go` 放行 hark.internal、`account.go` 中 Hark 默认 adaptive、前端 `platformCatalog.builtin.json`。
-- `.github/workflows/hark-sync.yml`：定期合并官方 main、同步 hark2api、测试通过后推送并重建镜像；合并冲突时开 issue。
-  需要仓库机密 `HARK2API_TOKEN`（能读 GOXF/hark2api 的 PAT）。
+- 自动同步工作流 `hark-sync.yml` 已于 2026-12-06 按用户要求删除；官方更新和 hark2api 更新都改为手动、走 PR。
 - `.github/workflows/hark-image.yml`：镜像 `ghcr.io/goxf/sub2api-hark:latest`。
 - 手动同步 hark2api：`tools/sync-hark2api.sh <hark2api 目录>`。同步从上游已提交的 `HEAD:gateway` 导出，再应用 `tools/harkembed-transport.patch` 保留本项目浏览器 TLS 适配；补丁冲突时停止，保留现有嵌入代码。
 ## 发送附件
