@@ -120,10 +120,18 @@ jobs:
       - run: python -m unittest discover -s .github/release-tools -p 'test_release_matrix.py'
       - run: bash -n .github/release-tools/release-images.sh
 
-  # 汇总（ci-merge）：任何一段失败或取消即失败；bot 自测已过而跳过时报绿
+  # 汇总（ci-merge）：每段都必须是 success 或 skipped（bot 自测已过而跳过）才报绿。
+  # 用白名单而不是「不含 failure/cancelled」：12-29 实测 macOS 段「没有云端 runner 接」被取消时，黑名单写法汇总仍报了绿。
   done:
     if: always()
     needs: [gate, shell, test, frontend, golangci-lint, release-helpers]
     uses: GOXF/ai-workflow/.github/workflows/ci-merge.yml@hark/ci-sched
     with:
-      result: ${{ (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) && 'failure' || 'success' }}
+      result: >-
+        ${{ needs.gate.result == 'success'
+        && (needs.shell.result == 'success')
+        && (needs.test.result == 'success' || needs.test.result == 'skipped')
+        && (needs.frontend.result == 'success' || needs.frontend.result == 'skipped')
+        && (needs.golangci-lint.result == 'success' || needs.golangci-lint.result == 'skipped')
+        && (needs.release-helpers.result == 'success' || needs.release-helpers.result == 'skipped')
+        && 'success' || 'failure' }}
