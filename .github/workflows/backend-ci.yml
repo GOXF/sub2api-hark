@@ -5,7 +5,9 @@
 name: CI
 
 on:
+  # 2026-12-29 北京：push 只在 main 跑；PR 分支只走 pull_request，避免同一分支推送跑两遍（push + pull_request）。
   push:
+    branches: [main]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review] # 转正式时完整跑（合并那次不跳过）
 
